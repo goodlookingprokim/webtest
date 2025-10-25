@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "AI 웹페이지 요약기",
+  "version": "1.0.0",
+  "description": "AI로 긴 글을 3줄로 요약하는 스마트 확장",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI 요약하기"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}

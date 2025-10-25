@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스마트 폼 채우기</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 350px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+
+    .header {
+      background: white;
+      padding: 20px;
+      text-align: center;
+      border-bottom: 3px solid #667eea;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      color: #667eea;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .container {
+      padding: 20px;
+      background: white;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-save {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-save:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-fill {
+      background: #51cf66;
+      color: white;
+    }
+
+    .btn-fill:hover {
+      background: #40c057;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(81, 207, 102, 0.3);
+    }
+
+    .status {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+
+    .status.success {
+      background: #d3f9d8;
+      color: #2b8a3e;
+      display: block;
+    }
+
+    .status.error {
+      background: #ffe0e0;
+      color: #c92a2a;
+      display: block;
+    }
+
+    .tip {
+      margin-top: 15px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-left: 4px solid #667eea;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .tip strong {
+      color: #667eea;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📝 스마트 폼 채우기</h1>
+    <p>한 번 저장하면, 언제든 자동 입력!</p>
+  </div>
+
+  <div class="container">
+    <div class="form-group">
+      <label for="name">이름</label>
+      <input type="text" id="name" placeholder="홍길동">
+    </div>
+
+    <div class="form-group">
+      <label for="email">이메일</label>
+      <input type="email" id="email" placeholder="example@email.com">
+    </div>
+
+    <div class="form-group">
+      <label for="phone">전화번호</label>
+      <input type="tel" id="phone" placeholder="010-1234-5678">
+    </div>
+
+    <div class="form-group">
+      <label for="address">주소</label>
+      <input type="text" id="address" placeholder="서울시 강남구...">
+    </div>
+
+    <div class="button-group">
+      <button class="btn-save" id="saveBtn">💾 저장하기</button>
+      <button class="btn-fill" id="fillBtn">✨ 채우기</button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="tip">
+      <strong>💡 사용법:</strong><br>
+      1. 정보를 입력하고 '저장하기' 클릭<br>
+      2. 웹페이지의 폼에서 '채우기' 클릭<br>
+      3. 자동으로 입력 완료!
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
