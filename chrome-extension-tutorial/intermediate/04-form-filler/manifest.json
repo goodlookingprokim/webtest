@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "스마트 폼 채우기",
+  "version": "1.0.0",
+  "description": "반복적인 폼 입력을 자동화하는 확장 프로그램",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "contextMenus"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "폼 자동 채우기"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ]
+}

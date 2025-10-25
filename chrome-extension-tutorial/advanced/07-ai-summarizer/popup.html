@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 웹페이지 요약기</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .header {
+      background: white;
+      padding: 20px;
+      text-align: center;
+      border-bottom: 3px solid #667eea;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      color: #667eea;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .container {
+      padding: 20px;
+      background: white;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .api-setup {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+    }
+
+    .api-setup label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .api-setup input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .api-setup small {
+      display: block;
+      margin-top: 5px;
+      color: #666;
+      font-size: 11px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-summarize {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-summarize:hover:not(:disabled) {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-summarize:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      display: none;
+    }
+
+    .loading.active {
+      display: block;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .summary-box {
+      display: none;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border-left: 4px solid #51cf66;
+      margin-bottom: 15px;
+    }
+
+    .summary-box.active {
+      display: block;
+    }
+
+    .summary-box h3 {
+      font-size: 14px;
+      color: #2b8a3e;
+      margin-bottom: 10px;
+    }
+
+    .summary-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #333;
+      white-space: pre-wrap;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #dee2e6;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      margin-top: 3px;
+    }
+
+    .error {
+      padding: 15px;
+      background: #ffe0e0;
+      color: #c92a2a;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .error.active {
+      display: block;
+    }
+
+    .features {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e7f5ff;
+      border-radius: 8px;
+    }
+
+    .features h4 {
+      font-size: 13px;
+      color: #1971c2;
+      margin-bottom: 10px;
+    }
+
+    .features ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .features li {
+      font-size: 12px;
+      color: #495057;
+      padding: 5px 0;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .features li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #51cf66;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🤖 AI 웹페이지 요약기</h1>
+    <p>긴 글을 3줄로 요약합니다</p>
+  </div>
+
+  <div class="container">
+    <div class="api-setup">
+      <label for="apiKey">🔑 OpenAI API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-...">
+      <small>
+        API 키는 안전하게 로컬 저장됩니다.
+        <a href="https://platform.openai.com/api-keys" target="_blank">키 발급하기</a>
+      </small>
+    </div>
+
+    <div class="button-group">
+      <button class="btn-summarize" id="summarizeBtn">✨ 요약하기</button>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>AI가 요약 중입니다...</p>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <div class="summary-box" id="summaryBox">
+      <h3>📝 요약 결과</h3>
+      <div class="summary-text" id="summaryText"></div>
+
+      <div class="stats">
+        <div class="stat-item">
+          <div class="stat-value" id="originalWords">0</div>
+          <div class="stat-label">원본 단어</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="summaryWords">0</div>
+          <div class="stat-label">요약 단어</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="compressionRate">0%</div>
+          <div class="stat-label">압축률</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="features">
+      <h4>🎯 주요 기능</h4>
+      <ul>
+        <li>긴 기사를 3줄로 요약</li>
+        <li>핵심 키워드 추출</li>
+        <li>여러 언어 지원</li>
+        <li>PDF, 블로그, 뉴스 모두 가능</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
